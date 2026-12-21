@@ -1,0 +1,26 @@
+{
+  "nov.zip": {
+    "url": "https://files.digital.nhs.uk/2E/6AD514/gp-reg-pat-prac-map.zip",
+    "sha256": "be2f9d1dfffe4d9da5019806f42d354031f3a0c4bc4c9b8735442a473efe3735"
+  },
+  "map.zip": {
+    "url": "https://files.digital.nhs.uk/55/EB63B1/gp-reg-pat-prac-map.zip",
+    "sha256": "45c28842039e92636a2c4993cc678a0089bd7616f196b0fe7efb4a6cb2aa3e5e"
+  },
+  "oc41-2025.gz": {
+    "url": "https://data.open-contracting.org/en/publication/41/download?name=2025.jsonl.gz",
+    "sha256": "f149648f18dd1731c53187bef49ed8c65fc6716c356f5eedf57591a40352781b"
+  },
+  "oc41-2026.gz": {
+    "url": "https://data.open-contracting.org/en/publication/41/download?name=2026.jsonl.gz",
+    "sha256": "364245467716088c26e6bf1deb4d021c8d0760595a4244efbd782218b2192819"
+  },
+  "oc128-2025.gz": {
+    "url": "https://data.open-contracting.org/en/publication/128/download?name=2025.jsonl.gz",
+    "sha256": "8140f0491c84408f91c1c04fbeb38c3819068474fd6fb07903a3515d86bbecc5"
+  },
+  "oc128-2026.gz": {
+    "url": "https://data.open-contracting.org/en/publication/128/download?name=2026.jsonl.gz",
+    "sha256": "898e09fc92df6cc058a0bb1fbd6b4f476e42707975ca763564da17ab71b72096"
+  }
+}

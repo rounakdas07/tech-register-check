@@ -1,0 +1,38 @@
+{
+  "total": 1298,
+  "flagged": 31,
+  "presence": 13,
+  "shared": 26,
+  "dates": {
+    "Before 1 Dec": 31
+  },
+  "hist": {
+    "Same NHS counts in November": 21,
+    "Register matches November": 9,
+    "Different from both months": 1
+  },
+  "dec_practices": 6119,
+  "nov_practices": 6122,
+  "unallocated": 52,
+  "networks": 1299,
+  "register": 1298,
+  "compared_practices": 6066,
+  "practices": 158,
+  "hand_check_sample": [
+    "U03298",
+    "U75375",
+    "U03653",
+    "U94184",
+    "U41025",
+    "U46593",
+    "U92384",
+    "U17992",
+    "U79313",
+    "U09187",
+    "U94681",
+    "U14482",
+    "U20350",
+    "U46417",
+    "U84175"
+  ]
+}

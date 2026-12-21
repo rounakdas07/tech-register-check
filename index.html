@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Tech Register check · GP systems in England</title>
+    <meta
+      name="description"
+      content="Compare NHS Tech Register GP system counts with NHS England’s December 2026 practice file. Check both sources and download possible updates by PCN."
+    />
+    <link rel="icon" href="web/mark.svg" />
+    <link rel="stylesheet" href="web/review.css" />
+    <script defer src="web/snapshot.js"></script>
+    <script defer src="web/review.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#updates">Skip to possible updates</a>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top"
+          ><img src="web/mark.svg" alt="" width="33" height="33" />Tech Register check</a
+        >
+        <nav aria-label="Sections">
+          <a href="#updates">Possible updates</a><a href="#contracts">Contracts</a
+          ><a href="#method">Method</a>
+        </nav>
+        <a id="download" download="suggested-updates.csv" class="cta" href="records/suggested-updates.csv"
+          ><i data-ico="download"></i
+          ><span
+            >Download <span class="long">suggested updates (</span>CSV<span class="long">)</span></span
+          ></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <section aria-labelledby="headline" class="intro">
+        <div class="eyebrow"><span>England</span><span>GP systems</span><span>December 2026</span></div>
+        <h1 id="headline">GP system counts by primary care network</h1>
+        <p id="context"></p>
+        <div id="metrics" class="metrics"></div>
+        <noscript
+          >This page needs JavaScript for search.
+          <a href="records/suggested-updates.csv">Download all possible updates.</a></noscript
+        >
+      </section>
+      <section class="overview" aria-label="Where counts differ">
+        <div class="chart panel">
+          <div class="paneltop">
+            <h2>Most differences by ICB</h2>
+            <span>PCNs</span>
+          </div>
+          <div id="bars"></div>
+        </div>
+        <article class="example panel" id="example"></article>
+      </section>
+      <section id="updates" aria-labelledby="up-title">
+        <div class="toolrow">
+          <h2 id="up-title">Possible updates <span id="shown" aria-live="polite"></span></h2>
+          <div class="controls">
+            <label class="field"
+              ><i data-ico="search"></i
+              ><input
+                id="search"
+                type="search"
+                placeholder="Search PCN, code or system"
+                aria-label="Search possible updates by PCN, code or system"
+                autocomplete="off"
+            /></label>
+            <label class="field icb"
+              ><i data-ico="filter"></i
+              ><select id="board" aria-label="Filter updates and contracts by ICB">
+                <option value="">All ICBs</option></select
+              ><i data-ico="down"></i
+            ></label>
+          </div>
+        </div>
+        <div class="gridbox">
+          <table class="networks" aria-labelledby="up-title">
+            <thead>
+              <tr>
+                <th scope="col">Primary care network</th>
+                <th scope="col">ICB</th>
+                <th scope="col">NHS Tech Register</th>
+                <th scope="col">NHS England</th>
+                <th scope="col">Register updated</th>
+                <th scope="col" class="arrowcol"><span class="sr">Details</span></th>
+              </tr>
+            </thead>
+            <tbody id="list"></tbody>
+          </table>
+          <div class="pager" id="pager"></div>
+        </div>
+      </section>
+      <section id="contracts" aria-labelledby="contract-title">
+        <div class="toolrow">
+          <h2 id="contract-title">Patient messaging contracts by ICB <span id="ncontracts"></span></h2>
+          <a class="textlink" href="records/contracts.csv" download="contracts.csv"
+            ><i data-ico="download"></i>Contracts CSV</a
+          >
+        </div>
+        <div class="gridbox">
+          <table class="contracts" aria-labelledby="contract-title">
+            <thead>
+              <tr>
+                <th scope="col">ICB</th>
+                <th scope="col">Supplier</th>
+                <th scope="col">Type</th>
+                <th scope="col">Dates in record</th>
+                <th scope="col">Notice</th>
+              </tr>
+            </thead>
+            <tbody id="notices"></tbody>
+          </table>
+          <div class="pager" id="contractpager"></div>
+        </div>
+      </section>
+      <section id="method">
+        <details>
+          <summary>Sources and method <i data-ico="down"></i></summary>
+          <div id="notes"></div>
+        </details>
+        <div class="limits">
+          <p>
+            The Register can include overlapping systems during a move. A page date can refer to any field.
+          </p>
+          <p>
+            Practice totals cover whole PCNs. The counts alone cannot identify individual practices that need
+            a change.
+          </p>
+          <p>Notices show purchasing plans or awards. They do not confirm current use or extensions.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span
+          >Independent check by Rounak Das, using NHS England and public procurement data. Not affiliated with
+          6B.</span
+        ><a class="textlink" href="https://github.com/rounakdas07/tech-register-check"
+          >GitHub <i data-ico="ext"></i
+        ></a>
+      </div>
+    </footer>
+  </body>
+</html>

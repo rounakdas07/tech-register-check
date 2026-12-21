@@ -1,4 +1,8 @@
 {
+  "area.json": {
+    "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Integrated_Care_Boards_April_2026_Boundaries_EN_BGC/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
+    "sha256": "df34ab88f10770b581ab76f8f7426337df9b4acac1d8a8156966e32cb4c51f07"
+  },
   "nov.zip": {
     "url": "https://files.digital.nhs.uk/2E/6AD514/gp-reg-pat-prac-map.zip",
     "sha256": "be2f9d1dfffe4d9da5019806f42d354031f3a0c4bc4c9b8735442a473efe3735"

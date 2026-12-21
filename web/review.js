@@ -18,6 +18,8 @@
         })
       : "Not stated";
   const icons = {
+    plus: "M5 12h14M12 5v14",
+    minus: "M5 12h14",
     down: "M6 9l6 6 6-6",
     left: "M14 6l-6 6 6 6",
     right: "M9 6l6 6-6 6",
@@ -37,7 +39,7 @@
     `<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
   for (const tag of document.querySelectorAll("[data-ico]")) tag.outerHTML = icon(tag.dataset.ico);
   const link = (url, label, description = "") =>
-    `<a href="${esc(url)}" class="textlink" target="_blank" rel="noopener"${description ? ` aria-label="${esc(description)}"` : ""}>${esc(label)} ${icon("ext")}</a>`;
+    `<a href="${esc(url)}" class="textlink" target="_blank" rel="noopener"${description ? ` aria-label="${esc(label + " · " + description)}"` : ""}>${esc(label)} ${icon("ext")}</a>`;
   const systems = ["EMIS", "TPP", "Medicus"];
   const boardName = (r) => r.boards.map((k) => data.boards[k]).join(" / ");
   const same = (a, b) => a.join(" ") === b.join(" ");
@@ -72,19 +74,24 @@
         : same(r.nov, r.register)
           ? "Register matches November"
           : "Different from both months";
-  const updated = data.dates["After 1 Dec"] || 0;
+
   const affectedBoards = new Map();
   for (const r of data.rows)
     for (const k of r.boards) affectedBoards.set(k, (affectedBoards.get(k) || 0) + 1);
-  $("headline").innerHTML = `<em>${data.flagged} PCNs</em> differ from NHS England’s December file`;
   const prior = data.hist["Same NHS counts in November"] || 0;
-  $("context").textContent =
-    (data.dates["Before 1 Dec"] === data.flagged
-      ? "All " + data.flagged + " Register pages predate 1 December."
-      : updated + " Register pages were updated after 1 December.") +
-    " In " +
+  const recent = data.sections["probably timing"] || 0;
+  $("headline").innerHTML =
+    "<em>" +
+    comma(data.matched) +
+    "</em> of <em>" +
+    comma(data.total) +
+    "</em> PCNs on the NHS Tech Register match NHS England's December GP system file.";
+  $("context").innerHTML =
+    "<strong>" +
     prior +
-    " of these PCNs, the NHS counts were the same in November.";
+    "</strong> differ in both the November and December NHS files and are worth a check. <strong>" +
+    recent +
+    "</strong> more changed during November and will likely be picked up by the next refresh.";
   const metric = (name, value, detail, ico) =>
     `<article class="metric"><div><span>${name}</span><b>${comma(value)}</b><small>${esc(detail)}</small></div><i>${icon(ico)}</i></article>`;
   $("metrics").innerHTML = [
@@ -96,9 +103,9 @@
     ),
     metric("PCNs that differ", data.flagged, `${data.presence} with a system in one source only`, "compare"),
     metric(
-      "Practices in these PCNs",
-      data.practices,
-      `Across ${affectedBoards.size} integrated care boards`,
+      "Practices with a different system",
+      data.positive_changes,
+      `Estimate from positive count changes`,
       "clinic",
     ),
   ].join("");
@@ -110,8 +117,8 @@
       ([
         code,
         num,
-      ]) => `<button data-icb="${code}" aria-label="Show ${esc(data.boards[code])}, ${num} ${num === 1 ? "PCN" : "PCNs"}">
-    <span>${esc(data.boards[code])}</span><i><b style="width:${(num / top[0][1]) * 100}%"></b></i><strong>${num}</strong></button>`,
+      ]) => `<button data-icb="${code}" aria-controls="updates" title="Filter by ${esc(data.boards[code])}">
+    <span>${esc(data.boards[code])}</span> <i><b style="width:${(num / top[0][1]) * 100}%"></b></i> <strong>${num}<span class="sr"> PCNs</span></strong></button>`,
     )
     .join("");
   const twins = data.rows
@@ -143,10 +150,10 @@
   icbs.forEach((k) => boardSelect.add(new Option(data.boards[k], k)));
   const SIZE = 7,
     CONTRACT_SIZE = 5;
-  let page = 0,
+  let pages = [0, 0],
     noticePage = 0,
     opened = null;
-  function pager(el, n, p, size, fn, label) {
+  function pager(el, n, p, size, fn, label, context = label) {
     if (n === 0) {
       el.hidden = true;
       el.innerHTML = "";
@@ -155,7 +162,7 @@
     el.hidden = false;
     const first = p * size + 1,
       last = Math.min(n, (p + 1) * size);
-    el.innerHTML = `<span>${first}–${last} of ${n} ${label}</span>${n > size ? `<div><button aria-label="Previous ${label}" ${p ? "" : "disabled"}>${icon("left")}</button><span>${p + 1} / ${Math.ceil(n / size)}</span><button aria-label="Next ${label}" ${last >= n ? "disabled" : ""}>${icon("right")}</button></div>` : ""}`;
+    el.innerHTML = `<span>${first}–${last} of ${n} ${label}</span>${n > size ? `<div><button aria-label="Previous ${context}" ${p ? "" : "disabled"}>${icon("left")}</button><span>${p + 1} / ${Math.ceil(n / size)}</span><button aria-label="Next ${context}" ${last >= n ? "disabled" : ""}>${icon("right")}</button></div>` : ""}`;
     el.querySelectorAll("button").forEach((b, i) => (b.onclick = () => fn(p + (i ? 1 : -1))));
   }
   const change = (r, i) => r.register[i] !== r.dec[i];
@@ -163,7 +170,7 @@
     const a = r[origin],
       b = origin === "register" ? "Register" : "NHS England",
       href = origin === "register" ? r.url : data.sources.map;
-    return `<td class="mix"><a target="_blank" rel="noopener" href="${esc(href)}" aria-label="${esc(b + " for " + codeName(r) + ", " + txt(a))}" title="Open ${b} source"><span class="mobile">${b}</span><span class="products">${systems.map((s, i) => (r.register[i] || r.dec[i] ? `<span class="${change(r, i) ? "changed" : ""}">${s} <b>${a[i]}</b></span>` : "")).join("")}</span>${icon("ext")}</a></td>`;
+    return `<td class="mix"><a target="_blank" rel="noopener" href="${esc(href)}" title="Open ${b} source"><span class="mobile">${b}</span> <span class="products">${systems.map((s, i) => (r.register[i] || r.dec[i] ? `<span class="${change(r, i) ? "changed" : ""}">${s} <b>${a[i]}</b></span>` : "")).join(" ")}</span>${icon("ext")}<span class="sr"> Open ${b} for ${esc(codeName(r))}</span></a></td>`;
   }
   function detail(r) {
     const lines = r.practices
@@ -237,47 +244,74 @@
   }
   const none = (cols, msg) =>
     `<tr><td colspan="${cols}" class="empty">${esc(msg)} <button class="textlink reset">Reset filters</button></td></tr>`;
+  const groups = [
+    { key: "worth checking", container: "primary", title: "Worth checking", list: "list", pager: "pager" },
+    {
+      key: "probably timing",
+      container: "timing",
+      title: "Probably timing",
+      list: "timing-list",
+      pager: "timing-pager",
+    },
+  ];
   function renderPCNs() {
-    const found = data.rows.filter(matches),
-      start = page * SIZE;
-    const slice = found.slice(start, start + SIZE);
+    const found = data.rows.filter(matches);
     $("shown").textContent = found.length;
-    $("list").innerHTML =
-      slice
+    $("no-pcns").hidden = found.length > 0;
+    $("reset").hidden = !boardSelect.value && !query.value;
+    const filtered = Boolean(boardSelect.value || query.value.trim());
+    for (const [i, g] of groups.entries()) {
+      const rows = found.filter((r) => r.section === g.key);
+      $(g.container).hidden = rows.length === 0;
+      const mendip = rows.some((r) => r.code === "U21951");
+      const n = rows.length - Number(mendip);
+      $(g.container + "-title").textContent = g.title + " (" + (n || rows.length) + ")";
+      if (i === 0) $("special").hidden = !mendip || !n;
+      else
+        $("timing-label").textContent = filtered
+          ? "Register matches November"
+          : "changed in November, mostly EMIS to Medicus moves";
+      const start = pages[i] * SIZE;
+      const slice = rows.slice(start, start + SIZE);
+      $(g.list).innerHTML = slice
         .map((r) => {
           const open = opened === r.code;
           return `<tr class="item ${open ? "active" : ""}" id="row-${r.code}">
-        <th scope="row"><button id="toggle-${r.code}" aria-expanded="${open}" aria-controls="detail-${r.code}">${esc(r.name)}<code>${r.code}</code></button></th>
+        <th scope="row"><button id="toggle-${r.code}" aria-expanded="${open}" aria-controls="detail-${r.code}">${esc(r.name)}<code>${r.code}</code></button>${r.code === "U21951" ? '<small class="mendip">Differs from both NHS months</small>' : ""}</th>
         <td class="area">${esc(boardName(r))}</td>${counts(r, "register")}${counts(r, "dec")}
         <td class="date"><span class="mobile">Updated </span>${date(r.date)}${time(r) === "After 1 Dec" ? "<small>After 1 Dec</small>" : ""}</td>
         <td class="expand">${icon("down")}</td>
       </tr><tr class="extra" id="detail-${r.code}" ${open ? "" : "hidden"}><td colspan="6">${open ? detail(r) : ""}</td></tr>`;
         })
-        .join("") || none(6, "No possible updates match these filters.");
-    slice.forEach((r) => {
-      $("row-" + r.code).onclick = (e) => {
-        if (!e.target.closest("a")) toggleRow(r);
-      };
-      $("detail-" + r.code)
-        .querySelectorAll("[data-copy]")
-        .forEach((b) => (b.onclick = () => copy(b, r)));
-    });
-    pager(
-      $("pager"),
-      found.length,
-      page,
-      SIZE,
-      (p) => {
-        page = p;
-        opened = null;
-        replaceHash("updates");
-        renderPCNs();
-        inputBox.scrollIntoView();
-      },
-      "PCNs",
-    );
+        .join("");
+      slice.forEach((r) => {
+        $("row-" + r.code).onclick = (e) => {
+          if (!e.target.closest("a")) toggleRow(r);
+        };
+        $("detail-" + r.code)
+          .querySelectorAll("[data-copy]")
+          .forEach((b) => (b.onclick = () => copy(b, r)));
+      });
+
+      pager(
+        $(g.pager),
+        rows.length,
+        pages[i],
+        SIZE,
+        (p) => {
+          pages[i] = p;
+          opened = null;
+          replaceHash("updates");
+          renderPCNs();
+          $(g.container).scrollIntoView({ block: "start" });
+        },
+        "PCNs",
+        g.key + " PCNs",
+      );
+    }
     for (const b of document.querySelectorAll("#bars button"))
       b.setAttribute("aria-pressed", b.dataset.icb === boardSelect.value);
+    atlas.sync(boardSelect.value);
   }
   function showContracts() {
     const matching = data.contracts.filter((c) => !boardSelect.value || boardSelect.value === c.icb_code);
@@ -314,7 +348,7 @@
     if (location.hash !== "#" + hash) history.replaceState(null, "", "#" + hash);
   }
   function refresh() {
-    page = 0;
+    pages = [0, 0];
     noticePage = 0;
     opened = null;
     renderPCNs();
@@ -332,7 +366,7 @@
     if (el) choose(boardSelect.value === el.dataset.icb ? "" : el.dataset.icb);
   };
   query.oninput = () => {
-    page = 0;
+    pages = [0, 0];
     opened = null;
     renderPCNs();
     replaceHash("updates");
@@ -342,8 +376,22 @@
     refresh();
   };
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".reset")) choose();
+    if (e.target.closest(".reset, #reset")) choose();
   });
+  const atlas = window.drawEngland(
+    data,
+    affectedBoards,
+    (code) => {
+      boardSelect.value = code;
+      query.value = "";
+      refresh();
+      if (location.hash) replaceHash("atlas");
+    },
+    () => {
+      replaceHash("updates");
+      inputBox.scrollIntoView({ block: "start" });
+    },
+  );
   const earlier = data.dates["Before 1 Dec"] || 0;
   const timing =
     earlier === data.flagged
@@ -354,6 +402,9 @@
   $("notes").innerHTML =
     `<p>On 21 December 2026 I matched ${comma(data.total)} primary care networks by ODS code. I compared EMIS, TPP SystmOne and Medicus implementations on each ${link(data.sources.register, "Register")} page with practices in the ${link(data.sources.map, "1 December file")}.</p>
   <p>${data.presence} PCNs list a system in just one source. ${data.flagged - data.presence} list the same systems with different totals. ${timing} The ${link(data.sources.nov, "1 November file")} gives context only.</p>
+  <p>The Register differs from both NHS months in ${data.sections["worth checking"]} PCNs. NHS counts stayed the same in ${prior}. Mendip also differs, although its NHS counts changed between months. The other ${recent} match the November file. Only 6B can confirm refresh timing.</p>
+  <p>For each supplier in each PCN, I subtracted the Register count from December’s NHS count and added only the increases. This gives ${data.positive_changes} across ${data.practices} practices in the flagged networks. A network membership change can affect this estimate.</p>
+  <p>The map uses ${link(data.sources.shape, "ONS boundaries, April 2026")}. Each dot counts all PCNs with a difference in that ICB. Lines connect nearby dots for display. Contains ONS data and Ordnance Survey data © Crown copyright and database right 2026.</p>
   <p>${data.unallocated} practices were unallocated. ${data.coverage.map((u) => esc(visibleName(u[1])) + " (" + esc(u[0]) + ") appeared in the " + (u[2] === "NHS only" ? "NHS file only" : "Register only") + ".").join(" ")}</p>
   <p>Notices come from 2025 and 2026 ${link(data.sources.fts, "Find a Tender")} and ${link(data.sources.cf, "Contracts Finder")} records. I kept entries with a named ICB, a supplier and a notice I could open.</p>
   <p>Contains information from NHS England, licenced under the current version of the <a class="textlink" href="https://digital.nhs.uk/about-nhs-digital/terms-and-conditions">Open Government Licence</a>.</p>
@@ -364,7 +415,11 @@
     if (pos >= 0) {
       query.value = "";
       boardSelect.value = "";
-      page = Math.floor(pos / SIZE);
+      pages = [0, 0];
+      const ix = groups.findIndex((g) => g.key === data.rows[pos].section);
+      pages[ix] = Math.floor(
+        data.rows.filter((r) => r.section === groups[ix].key).findIndex((r) => r.code === code) / SIZE,
+      );
       noticePage = 0;
       opened = code;
       renderPCNs();
@@ -372,7 +427,14 @@
       requestAnimationFrame(() => $("row-" + code).scrollIntoView());
     }
     if (code === "method") document.querySelector("#method details").open = true;
+    if (code === "contracts") $("contracts").open = true;
+    if (code === "method" || code === "contracts") requestAnimationFrame(() => $(code).scrollIntoView());
   }
+  for (const a of document.querySelectorAll("nav a"))
+    a.addEventListener("click", () => {
+      if (a.hash === "#contracts") $("contracts").open = true;
+      if (a.hash === "#method") document.querySelector("#method details").open = true;
+    });
   refresh();
   route();
   window.addEventListener("hashchange", route);

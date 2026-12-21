@@ -1,6 +1,14 @@
 # Tech Register check · 21 December 2026
 
-**31 PCNs differ from NHS England’s December file.** I compared 1,298 networks by ODS code. All 31 Register pages predate 1 December. In 21 of these PCNs, the NHS counts were identical in November and December.
+**1,267 of 1,298 PCNs on the NHS Tech Register match NHS England's December GP system file.** All 31 Register pages that differ predate 1 December.
+
+| Review list | PCNs | What I checked |
+| --- | ---: | --- |
+| Worth checking | 21 | The two NHS months agree with each other and differ from the Register. Both Grand Union codes come first. |
+| Plus Mendip | 1 | The Register differs from both months, and the NHS counts changed too. Mendip sits with the first group. |
+| Probably timing | 9 | The Register matches November and differs from December. |
+
+The [download](records/suggested-updates.csv) has 31 distinct ODS codes. Its `section` column marks 22 rows as `worth checking` including Mendip, and 9 as `probably timing`. The first heading shows 21 and a separate **+ Mendip** link so the two cases are easy to distinguish.
 
 ## Two networks with the same name
 
@@ -10,8 +18,14 @@ The Register lists two EMIS and five TPP implementations for [Grand Union U41025
 
 - The [Register directory](https://nhs-tech.6b.health/register/nhs-pcns) listed 1,299 rows. One was the unallocated group U. All 1,298 remaining pages had a matching ODS code and readable EHR section.
 - The [1 December snapshot](https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/december-2026) contained 6,119 distinct practice codes. There were 52 unallocated practices and one NHS-only network, Marlow Medical Group PCN (U96190, K82023). Neither entered the comparison.
-- 6,066 practices entered the comparison. 158 were in the 31 flagged PCNs across 19 ICBs. This is network size. Aggregate counts cannot identify individual practices needing a change.
+- 6,066 practices entered the comparison. The 31 PCNs with differences contain 158 NHS practices across 19 ICBs.
 - Coast and Country PCN (U41591) spans two boards. I grouped all its practices by PCN code once. The Register name was never a join key.
+
+## Practices with a different system
+
+The card shows **26**. For each PCN and supplier, I subtracted the Register count from the December NHS count. I added only the positive differences. Across 18 PCNs, the increases were 16 for TPP and 10 for Medicus. In Grand Union, the five extra TPP entries under U09187 count once. The decrease under U41025 adds zero.
+
+This estimates the size of the difference. A practice can move between PCN codes without changing its system. Register totals alone cannot identify individual switches.
 
 ## Flag rules
 
@@ -32,7 +46,11 @@ Every flag has at least one changed count, including changes to or from zero. 26
 
 Of the 31 flagged pages, 26 show 7 Nov 2026, 3 show 21 Oct 2026, 2 show 21 Aug 2026. The dates apply to whole pages. [6B explains](https://nhs-tech.6b.health/about) that old and new systems can overlap.
 
-I used the [1 November file](https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/november-2026) (6,122 practices) as a second reference. 9 Register totals match November. 21 differ from the same counts in both months. In one PCN (Mendip, U21951), the Register differs from both months and the NHS mix also changed. Only December determines inclusion.
+I used the [1 November file](https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/november-2026) (6,122 practices) as a second reference. Only December determines inclusion.
+
+For [Mendip U21951](https://rounakdas07.github.io/tech-register-check/#U21951), the Register lists five EMIS entries. NHS England lists three EMIS and two Medicus in November, then one EMIS and four Medicus in December.
+
+I matched NHS practice codes across the nine timing cases. Five practices moved from EMIS to Medicus and two from EMIS to TPP. Healthier West Wirral and Viaduct Care each listed one fewer practice in December. The next Register refresh date is unknown.
 
 ## 15 source checks
 
@@ -71,5 +89,13 @@ I searched 204,718 compiled processes in the 2025 and 2026 [Contracts Finder](ht
 The search covered messaging, SMS, online consultation, triage, Accurx, telephony, document management, digital access and named platforms. Of 153 candidate processes with a supplier, 45 lacked a single current ICB match and 81 fell outside the two types. I excluded 13 more because I could not confirm their notice links.
 
 I kept 14 records across 11 ICBs. Six cover SMS transport. Eight cover patient tools, including one proposed Huma award for Dorset. Dates come from award or contract period fields. Kent and Medway’s Anima notice supplied a duration without start and end dates. Notices alone cannot confirm local use.
+
+## Map and browser checks
+
+I joined the [April 2026 ONS boundaries](https://www.data.gov.uk/dataset/93789291-7f03-4849-8fb6-97e0b22f3e87/integrated-care-boards-april-2026-boundaries-en-bgc) to all 36 ICBs by code. All 36 marker positions fell inside their own boundaries. The map shows 19 dots, one per ICB with a difference. Size counts both sections. The two brighter rings mark the boards containing the Grand Union PCNs. The lines just connect nearby dots.
+
+- Chromium passed at 320, 390, 720, 768, 1,024 and 1,440 pixels. I tested every dot at 320, 390 and 1,440 pixels, including touch input on the two phone widths. All 36 ICB filter choices returned the expected PCNs and contract counts at 390 and 1,440 pixels.
+- I checked zoom, keyboard selection, both Grand Union labels, the Mendip link, search, copied notes, direct links, both lists, the closed contracts section and all 14 notices. All three downloaded CSVs matched the saved files byte for byte.
+- At 390 and 1,440 pixels I ran axe-core 4.14.1 and checked rendered text colours against their backgrounds. The lowest tested text contrast was **6.99 to 1** across the initial, selected and expanded views. It passed the [WCAG AA text contrast check](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). These automated checks cover part of WCAG.
 
 [See all published notices and dates](records/contracts.csv) · [Reproduce the check](checks/reproduce.md)

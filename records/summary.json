@@ -1,6 +1,12 @@
 {
   "total": 1298,
   "flagged": 31,
+  "matched": 1267,
+  "sections": {
+    "worth checking": 22,
+    "probably timing": 9
+  },
+  "positive_changes": 26,
   "presence": 13,
   "shared": 26,
   "dates": {
@@ -8,8 +14,8 @@
   },
   "hist": {
     "Same NHS counts in November": 21,
-    "Register matches November": 9,
-    "Different from both months": 1
+    "Different from both months": 1,
+    "Register matches November": 9
   },
   "dec_practices": 6119,
   "nov_practices": 6122,

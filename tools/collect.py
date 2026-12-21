@@ -17,6 +17,7 @@ CACHE = ROOT / ".cache"
 FILES.mkdir(exist_ok=True)
 CACHE.mkdir(exist_ok=True)
 URL = {
+    "area.json": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Integrated_Care_Boards_April_2026_Boundaries_EN_BGC/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
     "nov.zip": "https://files.digital.nhs.uk/2E/6AD514/gp-reg-pat-prac-map.zip",
     "map.zip": "https://files.digital.nhs.uk/55/EB63B1/gp-reg-pat-prac-map.zip",
     **{
@@ -26,6 +27,7 @@ URL = {
     },
 }
 SOURCES = {
+    "shape": "https://www.data.gov.uk/dataset/93789291-7f03-4849-8fb6-97e0b22f3e87/integrated-care-boards-april-2026-boundaries-en-bgc",
     "nov": "https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/november-2026",
     "map": "https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/december-2026",
     "fts": "https://data.open-contracting.org/en/publication/41",

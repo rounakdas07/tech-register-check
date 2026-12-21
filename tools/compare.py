@@ -11,6 +11,7 @@ from datetime import datetime
 from collect import FILES, ROOT, SOURCES, SYSTEMS, boards, dump, practices, table
 from lxml import html
 from register import DIR, index
+from geography import geography
 
 DAY = "2026-12-01"
 TIME_ORDER = ["After 1 Dec", "On 1 Dec", "Before 1 Dec", "Undated"]
@@ -135,6 +136,9 @@ def assemble(register, partial=False):
             if prev == a
             else "Different from both months"
         )
+        section = (
+            ("probably timing" if prev == a else "worth checking") if changed else ""
+        )
         row = dict(
             ods=code,
             pcn=r["pcn"],
@@ -151,6 +155,7 @@ def assemble(register, partial=False):
             practices_in_pcn=sum(b),
             nhs_november=formatted(prev) if prev else "",
             november_check=hist,
+            section=section,
             register_url=r["register_url"],
             nhs_url=SOURCES["map"],
             november_url=SOURCES["nov"],
@@ -180,6 +185,7 @@ def assemble(register, partial=False):
             name=r["pcn"],
             boards=icbs,
             date=stamp,
+            section=section,
             systems=has,
             register=a,
             dec=b,
@@ -190,6 +196,8 @@ def assemble(register, partial=False):
     changes = [r for r in rows if r["register_to_nhs"]]
     changes.sort(
         key=lambda x: (
+            x["section"] == "probably timing",
+            {"U41025": 0, "U09187": 1, "U21951": 2}.get(x["ods"], 3),
             TIME_ORDER.index(x["timing"]),
             not x["system_in_one_source"],
             x["november_check"] != "Same NHS counts in November",
@@ -201,6 +209,13 @@ def assemble(register, partial=False):
     summary = dict(
         total=len(rows),
         flagged=len(changes),
+        matched=len(rows) - len(changes),
+        sections=dict(Counter(c["section"] for c in changes)),
+        positive_changes=sum(
+            max(0, b - a)
+            for r in site.values()
+            for a, b in zip(r["register"], r["dec"])
+        ),
         presence=sum(bool(c["system_in_one_source"]) for c in changes),
         shared=sum(bool(c["shared_system_count_differs"]) for c in changes),
         dates=dict(Counter(c["timing"] for c in changes)),
@@ -246,10 +261,13 @@ def assemble(register, partial=False):
     dump("summary.json", {**summary, "hand_check_sample": sample})
     contracts = list(csv.DictReader((FILES / "contracts.csv").open(encoding="utf8")))
     assert contracts
+    outlines = geography(dec)
+    assert set(outlines) == set(names)
     public = {
         **summary,
         "rows": [site[c["ods"]] for c in changes],
         "boards": names,
+        "areas": outlines,
         "sources": SOURCES,
         "contracts": [
             {

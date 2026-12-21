@@ -11,6 +11,7 @@ import sys
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
@@ -20,18 +21,17 @@ OUT = BASE / "records"
 
 def read_nhs(filename):
     by_pcn = defaultdict(list)
-    with zipfile.ZipFile(RAW / filename) as z:
-        with z.open(z.namelist()[0]) as stream:
-            rows = csv.reader(io.TextIOWrapper(stream, encoding="cp1252"))
-            h = next(rows)
-            for r in rows:
-                by_pcn[r[h.index("PCN_CODE")]].append(
-                    (
-                        r[h.index("PRACTICE_CODE")],
-                        r[h.index("SUPPLIER_NAME")],
-                        r[h.index("ICB_CODE")],
-                    )
+    with zipfile.ZipFile(RAW / filename) as z, z.open(z.namelist()[0]) as stream:
+        rows = csv.reader(io.TextIOWrapper(stream, encoding="cp1252"))
+        h = next(rows)
+        for r in rows:
+            by_pcn[r[h.index("PCN_CODE")]].append(
+                (
+                    r[h.index("PRACTICE_CODE")],
+                    r[h.index("SUPPLIER_NAME")],
+                    r[h.index("ICB_CODE")],
                 )
+            )
     return by_pcn
 
 
@@ -40,7 +40,7 @@ def source(file):
     meta = [
         json.loads(x)
         for x in re.findall(
-            r'<script type="application/ld\+json">(.*?)</script>', body, re.S
+            r'<script type="application/ld\+json">(.*?)</script>', body, re.DOTALL
         )
     ]
     details = next(
@@ -71,6 +71,7 @@ def audit():
     csvs = lambda filename: list(
         csv.DictReader((target / filename).open(encoding="utf8"))
     )
+    report = json.loads((target / "summary.json").read_text())
     rows = csvs("comparison.csv")
     index = {x["ods"]: x for x in rows}
     changes = csvs("suggested-updates.csv")
@@ -78,6 +79,11 @@ def audit():
     evidence = {}
     systems = ("EMIS", "TPP", "Medicus")
     dates = Counter()
+    increases = Counter()
+    sections = Counter()
+    moves = Counter()
+    changed_both = set()
+    with_increase = set()
     for file in sorted((RAW / "pcns").glob("*.html")):
         code, reg, stamp, label, url = source(file)
         if preview and code not in index:
@@ -98,30 +104,70 @@ def audit():
         assert set(row["icb_code"].split(" / ")) == {i for _, _, i in dec[code]}
         if current != reg:
             checked.add(code)
+            section = "probably timing" if previous == reg else "worth checking"
+            assert row["section"] == section
+            sections[section] += 1
+            if current - reg:
+                with_increase.add(code)
+            increases.update(
+                current - reg
+            )  # Counter subtraction retains positive terms only.
+            if previous == reg:
+                old = {p: s for p, s, _ in nov[code]}
+                new = {p: s for p, s, _ in dec[code]}
+                for p in old.keys() | new.keys():
+                    if old.get(p) != new.get(p):
+                        moves[old.get(p), new.get(p)] += 1
+            elif previous != current:
+                changed_both.add(code)
+        else:
+            assert not row["section"]
         assert bool(row["system_in_one_source"]) == bool(current.keys() ^ reg.keys())
         assert bool(row["shared_system_count_differs"]) == any(
             current[s] != reg[s] for s in current.keys() & reg.keys()
         )
         evidence[code] = (stamp, label)
     assert checked == {r["ods"] for r in changes}
-    sample = random.Random(20261221).sample(sorted(checked), min(15, len(checked)))
-    assert (
-        sample == json.loads((target / "summary.json").read_text())["hand_check_sample"]
+    assert all(index[r["ods"]] == r for r in changes)
+    assert len(changes) == len(checked) == report["flagged"]
+    assert len(rows) - len(changes) == report["matched"]
+    assert sections == report["sections"]
+    assert increases.total() == report["positive_changes"]
+    print("Positive differences", increases, "in", len(with_increase), "PCNs")
+    print(
+        "Sections",
+        sections,
+        "Timing moves",
+        moves,
+        "Changed and differs twice",
+        changed_both,
     )
+    sample = random.Random(20261221).sample(sorted(checked), min(15, len(checked)))
+    assert sample == report["hand_check_sample"]
     assert len(index) == len(rows) == len(evidence)
     print("All sources", len(rows), "Flags", len(checked), "Dates", dates)
     if not preview:
+        assert changed_both == {"U21951"}
+        assert [r["ods"] for r in changes[:3]] == ["U41025", "U09187", "U21951"]
+        assert sections == {"worth checking": 22, "probably timing": 9}
+        assert increases == {"TPP": 16, "Medicus": 10}
+        assert moves == {
+            ("EMIS", "Medicus"): 5,
+            ("EMIS", "TPP"): 2,
+            ("EMIS", None): 1,
+            ("TPP", None): 1,
+        }
         assert set(dec) - set(index) == {"U", "U96190"}
         assert len(dec["U"]) == 52
         starts = list(csv.reader((RAW / "starts.tsv").open(), delimiter="\t"))
         times = [datetime.fromisoformat(r[0]).timestamp() for r in starts]
         if len(times) > 1:
-            gap = min(b - a for a, b in zip(times, times[1:]))
+            gap = min(b - a for a, b in pairwise(times))
             print(
                 "Requests logged",
                 len(starts),
                 "Unique",
-                len(set(r[1] for r in starts)),
+                len({r[1] for r in starts}),
                 "Min spacing",
                 round(gap, 4),
             )

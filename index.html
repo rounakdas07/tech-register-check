@@ -3,199 +3,175 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0b1b2b" />
-    <title>Tech Register check · GP systems in England</title>
+    <meta name="theme-color" content="#ffffff" />
+    <title>NHS Tech Register check · Rounak Das</title>
     <meta
       name="description"
       content="Compare NHS Tech Register GP system counts with NHS England’s December 2026 practice file. Check both sources and download possible updates by PCN."
     />
-    <link rel="icon" href="web/mark.svg" />
-    <link rel="stylesheet" href="web/review.css" />
+    <link rel="icon" href="web/mark.svg?v=review2" />
+    <link rel="stylesheet" href="web/review.css?v=review2" />
     <script defer src="web/snapshot.js"></script>
-    <script defer src="web/england.js"></script>
-    <script defer src="web/review.js"></script>
+    <script defer src="web/england.js?v=review2"></script>
+    <script defer src="web/review.js?v=review2"></script>
   </head>
   <body>
     <a class="skip" href="#updates">Skip to possible updates</a>
-    <header>
-      <div class="wrap nav">
-        <a class="brand" href="#top"
-          ><img src="web/mark.svg" alt="" width="33" height="33" />Tech Register check</a
-        >
-        <nav aria-label="Sections">
-          <a href="#updates">Possible updates</a><a href="#method">Method</a
-          ><a href="#contracts">Contracts</a>
-        </nav>
-        <a id="download" download="suggested-updates.csv" class="cta" href="records/suggested-updates.csv"
-          ><i data-ico="download"></i
-          ><span
-            >Download <span class="long">suggested updates (</span>CSV<span class="long">)</span></span
-          ></a
-        >
+    <header class="wrap mast">
+      <div class="brand">
+        <img src="web/mark.svg?v=review2" alt="" width="28" height="28" />NHS Tech Register check
       </div>
+      <p class="byline">Rounak Das <span>21 Dec 2026</span></p>
     </header>
     <main class="wrap">
-      <section aria-labelledby="headline" class="intro">
-        <div class="hero">
-          <div class="introcopy">
-            <div class="eyebrow"><span>England</span><span>GP systems</span><span>December 2026</span></div>
-            <h1 id="headline">
-              1,267 of 1,298 PCNs on the NHS Tech Register match NHS England's December GP system file.
-            </h1>
-            <p id="context"></p>
-          </div>
-          <figure
-            class="atlas"
-            aria-label="English integrated care boards. Select a dot to filter the comparison."
-            id="atlas"
+      <section class="brief" aria-labelledby="headline">
+        <div class="problem">
+          <p class="label">The problem</p>
+          <h1 id="headline">
+            For <em><span id="different">31</span> GP networks</em>, 6B and NHS England list different numbers
+            of practices using the same software.
+          </h1>
+        </div>
+        <div class="solution">
+          <h2 class="label">What I did</h2>
+          <p id="context">
+            I matched <span id="total">1,298</span> networks by NHS code. I flagged
+            <strong><span id="first-count">22</span> to check first</strong> because they differ in both
+            November and December. The other <span id="recent-count">9</span> match November.
+          </p>
+          <a id="download" download="suggested-updates.csv" class="cta" href="records/suggested-updates.csv"
+            ><i data-ico="download"></i><span>Download all 31 records (CSV)</span></a
           >
-            <div class="mapframe" id="mapframe">
-              <div class="england" id="england"></div>
-            </div>
-            <div class="maptools">
-              <button id="zoomIn" aria-label="Zoom in on the map" title="Zoom in" type="button">
-                <i data-ico="plus"></i>
-              </button>
-              <button id="zoomOut" aria-label="Zoom out on the map" title="Zoom out" type="button" disabled>
-                <i data-ico="minus"></i>
-              </button>
-            </div>
-            <figcaption class="legend">
-              <span>PCNs that differ</span
-              ><span class="scales">
-                <b style="--r: 6px">1</b><b style="--r: 9px">2</b><b style="--r: 12px">3</b></span
-              >
-              <span class="maphelp">Select a dot to filter</span>
-            </figcaption>
-            <div id="mapnote" class="mapnote" hidden></div>
-            <span id="maplive" aria-live="polite" class="sr"></span>
-          </figure>
         </div>
-        <div id="metrics" class="metrics"></div>
-        <noscript
-          >This page needs JavaScript for search.
-          <a href="records/suggested-updates.csv">Download all possible updates.</a></noscript
-        >
       </section>
-      <section class="overview" aria-label="Where counts differ">
-        <div class="chart panel">
-          <div class="paneltop">
-            <h2>Most differences by ICB</h2>
-            <span>PCNs</span>
-          </div>
-          <div id="bars"></div>
-        </div>
-        <article class="example panel" id="example"></article>
-      </section>
+      <noscript
+        >Open the CSV above for the full comparison list. Turn on JavaScript to explore each network
+        here.</noscript
+      >
       <section id="updates" aria-labelledby="up-title">
-        <div class="toolrow">
-          <h2 id="up-title">Possible updates <span id="shown" aria-live="polite"></span></h2>
+        <h2 class="sr" id="up-title">Networks with different GP system counts</h2>
+        <div class="toolbar">
+          <div id="groups" role="group" aria-label="Review lists">
+            <button type="button" data-group="" aria-controls="list" aria-pressed="true">
+              All <span>31</span>
+            </button>
+            <button type="button" data-group="worth checking" aria-controls="list" aria-pressed="false">
+              Check first <span>22</span>
+            </button>
+            <button type="button" data-group="probably timing" aria-controls="list" aria-pressed="false">
+              Likely timing <span>9</span>
+            </button>
+          </div>
           <div class="controls">
-            <button class="textlink" type="button" id="reset" hidden>Clear</button>
-            <label class="field"
-              ><i data-ico="search"></i
-              ><input
+            <label class="field">
+              <i data-ico="search"></i>
+              <input
                 id="search"
                 type="search"
-                placeholder="Search PCN, code or system"
-                aria-label="Search possible updates by PCN, code or system"
+                placeholder="Search name or code"
+                aria-label="Search by name, code or system"
                 autocomplete="off"
-            /></label>
-            <label class="field icb"
-              ><i data-ico="filter"></i
-              ><select id="board" aria-label="Filter updates and contracts by ICB">
-                <option value="">All ICBs</option></select
-              ><i data-ico="down"></i
-            ></label>
+              />
+            </label>
+            <label class="field icb">
+              <select id="board" aria-label="Filter by integrated care board">
+                <option value="">All areas</option>
+              </select>
+              <i data-ico="down"></i>
+            </label>
           </div>
         </div>
-        <div class="empty" id="no-pcns" hidden>
-          No possible updates match these filters. <button class="textlink reset">Reset filters</button>
+        <div class="message" id="info" hidden>
+          <span id="explanation"></span>
+          <button class="textlink" id="reset" type="button">Clear filters</button>
         </div>
-        <div class="resultset" id="primary">
-          <div class="grouphead">
-            <h3 id="primary-title">Worth checking (21)</h3>
-            <a class="special" id="special" href="#U21951">+ Mendip</a>
-          </div>
-          <div class="gridbox">
-            <table class="networks" aria-labelledby="primary-title">
-              <thead>
-                <tr>
-                  <th scope="col">Primary care network</th>
-                  <th scope="col">ICB</th>
-                  <th scope="col">NHS Tech Register</th>
-                  <th scope="col">NHS England</th>
-                  <th scope="col">Register updated</th>
-                  <th scope="col" class="arrowcol"><span class="sr">Details</span></th>
-                </tr>
-              </thead>
-              <tbody id="list"></tbody>
-            </table>
-            <div class="pager" id="pager"></div>
-          </div>
-        </div>
-        <div class="resultset" id="timing">
-          <div class="grouphead">
-            <h3 id="timing-title">Probably timing (9)</h3>
-            <span id="timing-label">changed in November, mostly EMIS to Medicus moves</span>
-          </div>
-          <div class="gridbox">
-            <table class="networks" aria-labelledby="timing-title">
-              <thead>
-                <tr>
-                  <th scope="col">Primary care network</th>
-                  <th scope="col">ICB</th>
-                  <th scope="col">NHS Tech Register</th>
-                  <th scope="col">NHS England</th>
-                  <th scope="col">Register updated</th>
-                  <th scope="col" class="arrowcol"><span class="sr">Details</span></th>
-                </tr>
-              </thead>
-              <tbody id="timing-list"></tbody>
-            </table>
-            <div class="pager" id="timing-pager"></div>
-          </div>
-        </div>
-      </section>
-      <section id="method">
-        <details>
-          <summary>Sources and method <i data-ico="down"></i></summary>
-          <div id="notes"></div>
-        </details>
-        <div class="limits">
-          <p>
-            The Register can include overlapping systems during a move. A page date can refer to any field.
-          </p>
-          <p>
-            The practice figure estimates changes from PCN totals. It cannot identify individual practices.
-          </p>
-          <p>Notices show purchasing plans or awards. They do not confirm current use or extensions.</p>
-        </div>
-      </section>
-      <details id="contracts">
-        <summary><span>Patient messaging contracts (extra)</span><i data-ico="down"></i></summary>
-        <div class="toolrow">
-          <h2 id="contract-title">Patient messaging contracts by ICB <span id="ncontracts"></span></h2>
-          <a class="textlink" href="records/contracts.csv" download="contracts.csv"
-            ><i data-ico="download"></i>Contracts CSV</a
-          >
-        </div>
-        <div class="gridbox">
-          <table class="contracts" aria-labelledby="contract-title">
+        <span id="shown" aria-live="polite" class="sr"></span>
+        <div class="empty" id="no-pcns" hidden>No networks match these filters.</div>
+        <div id="results">
+          <table class="networks" aria-label="Practice counts that differ by GP system">
             <thead>
               <tr>
-                <th scope="col">ICB</th>
-                <th scope="col">Supplier</th>
-                <th scope="col">Type</th>
-                <th scope="col">Dates in record</th>
-                <th scope="col">Notice</th>
+                <th scope="col">Primary care network</th>
+                <th scope="col">GP software</th>
+                <th scope="col">6B Register</th>
+                <th scope="col">NHS England</th>
+                <th scope="col">Register updated</th>
+                <th scope="col"><span class="sr">Evidence</span></th>
               </tr>
             </thead>
-            <tbody id="notices"></tbody>
+            <tbody id="list"></tbody>
           </table>
-          <div class="pager" id="contractpager"></div>
+          <div class="pager" id="pager"></div>
         </div>
-      </details>
+      </section>
+      <div class="further">
+        <section id="method">
+          <details>
+            <summary>Sources and method <i data-ico="down"></i></summary>
+            <div id="notes"></div>
+          </details>
+        </section>
+        <details id="locations">
+          <summary>View differences on a map <i data-ico="down"></i></summary>
+          <div class="places">
+            <figure
+              class="atlas"
+              aria-label="English integrated care boards. Select a dot to filter the comparison."
+              id="atlas"
+            >
+              <div class="mapframe" id="mapframe">
+                <div class="england" id="england"></div>
+              </div>
+              <div class="maptools">
+                <button id="zoomIn" aria-label="Zoom in on the map" title="Zoom in" type="button">
+                  <i data-ico="plus"></i>
+                </button>
+                <button id="zoomOut" aria-label="Zoom out on the map" title="Zoom out" type="button" disabled>
+                  <i data-ico="minus"></i>
+                </button>
+              </div>
+              <figcaption class="legend">
+                <span>PCNs that differ</span
+                ><span class="scales">
+                  <b style="--r: 6px">1</b><b style="--r: 9px">2</b><b style="--r: 12px">3</b></span
+                >
+                <span class="maphelp">Select a dot to filter</span>
+              </figcaption>
+              <div id="mapnote" class="mapnote" hidden></div>
+              <span id="maplive" aria-live="polite" class="sr"></span>
+            </figure>
+            <section class="chart">
+              <h2>Most differences by area</h2>
+              <div id="bars"></div>
+              <p>Each dot marks an integrated care board. Select one to see the networks in that area.</p>
+            </section>
+          </div>
+        </details>
+        <details id="contracts">
+          <summary><span>Patient messaging contracts (extra)</span><i data-ico="down"></i></summary>
+          <div class="toolrow">
+            <h2 id="contract-title">Patient messaging contracts by ICB <span id="ncontracts"></span></h2>
+            <a class="textlink" href="records/contracts.csv" download="contracts.csv"
+              ><i data-ico="download"></i>Contracts CSV</a
+            >
+          </div>
+          <div class="gridbox">
+            <table class="contracts" aria-labelledby="contract-title">
+              <thead>
+                <tr>
+                  <th scope="col">ICB</th>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Dates in record</th>
+                  <th scope="col">Notice</th>
+                </tr>
+              </thead>
+              <tbody id="notices"></tbody>
+            </table>
+            <div class="pager" id="contractpager"></div>
+          </div>
+        </details>
+      </div>
     </main>
     <footer>
       <div class="wrap">

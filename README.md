@@ -2,7 +2,7 @@
 
 [Open the comparison](https://rounakdas07.github.io/tech-register-check/) or [download possible updates](records/suggested-updates.csv).
 
-I compared the GP systems on each [NHS Tech Register](https://nhs-tech.6b.health/register/nhs-pcns) page with NHS England’s [December practice file](https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/december-2026). Open a row to see the November counts, individual NHS practice records and both sources.
+I compared the GP systems on each [NHS Tech Register](https://nhs-tech.6b.health/register/nhs-pcns) page with NHS England’s [December practice file](https://digital.nhs.uk/data-and-information/publications/statistical/patients-registered-at-a-gp-practice/december-2026). Of the 31 networks with different counts, 22 also differ from November. The other 9 match November. Open any row to see the practices, totals and sources.
 
 The contracts table separates texting services from patient tools using [Contracts Finder](https://data.open-contracting.org/en/publication/128) and [Find a Tender](https://data.open-contracting.org/en/publication/41).
 

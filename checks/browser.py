@@ -26,8 +26,7 @@ def contrast(page):
         for (let b=el; b; b=b.parentElement) {
           const rule=getComputedStyle(b);
           if(b.matches('#atlas')) return 'rgb(13, 70, 96)';
-          if(b.matches('#example')) return 'rgb(18, 52, 80)';
-          if(b===document.body) return 'rgb(13, 48, 75)';
+          if(b===document.body) return 'rgb(255, 255, 255)';
           if(!rule.backgroundColor.startsWith('rgba(')) return rule.backgroundColor;
         }
       };
@@ -122,7 +121,7 @@ with sync_playwright() as pw:
                 k,
                 tab.locator("#board").input_value(),
             )
-            assert int(tab.locator("#shown").text_content()) == len(subset)
+            assert int(tab.locator("#shown").text_content().split()[0]) == len(subset)
             assert int(tab.locator("#ncontracts").text_content()) == sum(
                 k == r["icb_code"] for r in contracts
             )
@@ -134,7 +133,9 @@ with sync_playwright() as pw:
                     tab.locator(".pin[aria-pressed=true]").get_attribute("data-code")
                     == k
                 )
-                assert tab.locator("#mapnote strong").text_content() == subset[0]["icb"]
+                assert (
+                    tab.locator("#mapnote strong").text_content() == subset[0]["icb"]
+                ), (k, tab.locator("#mapnote").inner_text(), subset[0]["icb"])
                 assert f"View {len(subset)} PCN" in tab.locator("#mapnote").inner_text()
             else:
                 assert tab.locator("#no-pcns").is_visible()
@@ -145,48 +146,100 @@ with sync_playwright() as pw:
             else:
                 loc.click()
 
-        assert (
-            tab.locator("h1").text_content()
-            == "1,267 of 1,298 PCNs on the NHS Tech Register match NHS England's December GP system file."
-        )
-        assert (
-            tab.locator("#context").text_content()
-            == "21 differ in both the November and December NHS files and are worth a check. 9 more changed during November and will likely be picked up by the next refresh."
-        )
+        assert tab.locator(".brief .label").all_text_contents() == [
+            "The problem",
+            "What I did",
+        ]
+        assert "31 GP networks" in tab.locator("h1").inner_text()
+        assert tab.locator("#context span").all_text_contents() == ["1,298", "22", "9"]
+        assert tab.locator("#groups span").all_text_contents() == ["31", "22", "9"]
         assert not tab.get_by_text("Loading", exact=False).count()
-        assert tab.locator(".metric b").all_text_contents() == ["1,298", "31", "26"]
-        assert tab.locator("#primary-title").inner_text() == "Worth checking (21)"
-        assert tab.locator("#timing-title").inner_text() == "Probably timing (9)"
-        assert (
-            tab.locator("#timing-label").inner_text()
-            == "changed in November, mostly EMIS to Medicus moves"
-        )
+        assert not tab.locator("details[open], .pin").count()
+        assert not tab.locator('path[d="undefined"]').count()
         assert tab.locator("#list .item code").all_text_contents()[:3] == [
             "U41025",
             "U09187",
             "U21951",
         ]
         assert (
-            tab.locator("#row-U21951 .mendip").inner_text()
-            == "Differs from both NHS months"
-        )
-        assert (
             tab.locator("#contracts summary").inner_text().strip()
             == "Patient messaging contracts (extra)"
         )
-        assert not tab.locator("#contracts").evaluate("e=>e.open")
-        assert tab.locator("#method + #contracts").count() == 1
+        assert tab.locator("#row-U41025").bounding_box()["y"] < 740
+        assert tab.locator("#download").bounding_box()["y"] < 540
+        assert tab.locator("#row-U41025 .nhs .mobile").is_visible() == (width <= 760)
+        fits()
+        accessible("initial")
+        # Check each visible number and supplier in the order people see them.
+        expected = {}
+        for r in changes:
+            expected[r["ods"]] = [
+                [name, r["register_" + supplier], r["dec_" + supplier]]
+                for name, supplier in [
+                    ("EMIS", "emis"),
+                    ("TPP SystmOne", "tpp"),
+                    ("Medicus", "medicus"),
+                ]
+                if r["register_" + supplier] != r["dec_" + supplier]
+            ]
+        for section in ("worth checking", "probably timing", ""):
+            press(tab.locator(f'#groups button[data-group="{section}"]'))
+            seen = []
+            while True:
+                visible = tab.locator(".item").evaluate_all("""els=>els.map(row=>{
+                  const values=selector=>Array.from(row.querySelectorAll(selector+" > span:not(.mobile)"),s=>s.lastChild.nodeValue);
+                  const a=values(".count:not(.nhs)"), b=values(".nhs");
+                  return [row.querySelector("code").textContent,values(".product").map((name,i)=>[name,a[i],b[i]])];
+                })""")
+                for code, cells in visible:
+                    assert cells == expected[code], (code, cells)
+                    seen.append(code)
+                fits()
+                forward = tab.locator("#pager button").last
+                if not forward.count() or forward.is_disabled():
+                    break
+                press(forward)
+            assert seen == [
+                r["ods"] for r in changes if not section or r["section"] == section
+            ]
+
+        press(tab.locator('#groups button[data-group=""]'))
+        press(tab.locator("#toggle-U21951"))
+        assert (
+            "differs from both NHS months"
+            in tab.locator("#detail-U21951 .finding").inner_text()
+        )
+        assert tab.locator("#detail-U21951 .practicebox thead").is_visible()
+        assert tab.locator("#detail-U21951 .evidence a").count() == 3
+        fits()
+        tab.locator("#search").fill("Grand Union")
+        assert tab.locator(".item code").all_text_contents() == ["U41025", "U09187"]
+        tab.locator("#toggle-U41025").press("Enter")
+        assert (
+            tab.locator("#detail-U41025 .finding a").get_attribute("href") == "#U09187"
+        )
+        fits()
+        tab.locator('[data-copy="note"]').click()
+        text = tab.evaluate("navigator.clipboard.readText()")
+        assert "U41025" in text and "TPP 5" in text and "1 December 2026" in text
+        tab.locator('[data-copy="url"]').click()
+        assert tab.evaluate("navigator.clipboard.readText()") == url + "#U41025"
+        tab.reload()
+        assert tab.locator("#detail-U41025").is_visible()
+        tab.locator("#detail-U41025 .finding a").click()
+        tab.locator("#detail-U09187").wait_for(state="visible")
+        tab.locator("#search").fill("U09187")
+        assert tab.locator(".item code").all_text_contents() == ["U09187"]
+        tab.locator("#search").fill("no such record")
+        assert tab.locator("#no-pcns").is_visible()
+        press(tab.locator("#reset"))
+        press(tab.locator("#locations summary"))
+        tab.locator(".pin").first.wait_for(state="visible")
         assert tab.locator(".region").count() == 36
         assert tab.locator(".node.focuspcn").count() == 2
         assert tab.evaluate("""()=> Object.entries(REVIEW.areas).every(([k,[d,x,y]])=>
           document.querySelector('#area-'+k).isPointInFill(new DOMPoint(x,y)))""")
-        if width <= 720:
-            assert (
-                tab.locator("#atlas").bounding_box()["y"]
-                < tab.locator("#metrics").bounding_box()["y"]
-            )
         fits()
-        accessible("initial")
         if width in (320, 390, 1440):
             keys = tab.locator(".pin").evaluate_all("els=>els.map(e=>e.dataset.code)")
             assert len(keys) == 19 and set(keys) == {r["icb_code"] for r in changes}
@@ -203,7 +256,7 @@ with sync_playwright() as pw:
                 if k == "S1Y5D":
                     accessible("selected")
                 press(tab.locator(".dismiss"))
-                assert tab.locator("#shown").text_content() == "31"
+                assert tab.locator("#shown").text_content() == "31 networks"
             for k in ["S1Y5D", "QPM"]:
                 press(tab.locator(".label-" + k))
                 check_selected(k)
@@ -243,52 +296,10 @@ with sync_playwright() as pw:
                     tab.locator("#board").select_option(k)
                     check_selected(k)
                 tab.locator("#board").select_option("")
-        tab.locator("#special").click()
-        tab.locator("#detail-U21951").wait_for(state="visible")
-        fits()
-
-        tab.locator("#both").click()
-        assert set(tab.locator(".item code").all_text_contents()) == {
-            "U41025",
-            "U09187",
-        }
-        tab.locator("#toggle-U41025").press("Enter")
-        fits()
-        tab.locator('[data-copy="note"]').click()
-        text = tab.evaluate("navigator.clipboard.readText()")
-        assert "U41025" in text and "TPP 5" in text and "1 December 2026" in text
-        tab.locator('[data-copy="url"]').click()
-        target = tab.evaluate("navigator.clipboard.readText()")
-        assert target == url + "#U41025"
-        tab.reload()
-        assert tab.locator("#detail-U41025").is_visible()
-        tab.locator("#search").fill("U09187")
-        assert tab.locator(".item code").all_text_contents() == ["U09187"]
-        tab.locator("#search").fill("no such record")
-        assert tab.locator("#no-pcns").is_visible()
-        tab.locator("#no-pcns .reset").click()
-        tab.locator("#bars button").first.click()
-        b = tab.locator("#board").input_value()
-        assert int(tab.locator("#shown").inner_text()) == sum(
-            b in r["icb_code"] for r in changes
-        )
-        assert int(tab.locator("#ncontracts").text_content()) == sum(
-            b == r["icb_code"] for r in contracts
-        )
+        press(tab.locator("#bars button").first)
+        check_selected(tab.locator("#board").input_value())
         tab.locator("#board").select_option("")
-        for label, rows, pager in [
-            ("worth checking", "#list", "#pager"),
-            ("probably timing", "#timing-list", "#timing-pager"),
-        ]:
-            seen = []
-            while True:
-                seen.extend(tab.locator(rows + " .item code").all_text_contents())
-                fits()
-                nextbutton = tab.locator(pager + " button").last
-                if nextbutton.is_disabled():
-                    break
-                nextbutton.click()
-            assert seen == [r["ods"] for r in changes if r["section"] == label]
+        press(tab.locator("#locations summary"))
         tab.locator("#contracts summary").click()
         assert tab.locator("#notices").is_visible()
         seen = []
@@ -303,7 +314,8 @@ with sync_playwright() as pw:
             nextbutton.click()
         assert seen == [r["notice"] for r in contracts]
         tab.locator("#method summary").click()
-        tab.locator("#timing-list .item button").first.click()
+        tab.locator("#list .item button").first.click()
+        fits()
         accessible("expanded")
         for name in ("suggested-updates", "comparison", "contracts"):
             with tab.expect_download() as download:
@@ -319,6 +331,10 @@ with sync_playwright() as pw:
         tab.goto("about:blank")
         tab.goto(url + "#contracts")
         tab.locator("#notices").wait_for(state="visible")
+        for fragment, selector in [("method", "#notes"), ("atlas", ".pin")]:
+            tab.goto("about:blank")
+            tab.goto(url + "#" + fragment)
+            tab.locator(selector).first.wait_for(state="visible")
         assert not issues, issues
         print("Passed", width, flush=True)
         ctx.close()

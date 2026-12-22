@@ -4,11 +4,10 @@
 
 | Review list | PCNs | What I checked |
 | --- | ---: | --- |
-| Worth checking | 21 | The two NHS months agree with each other and differ from the Register. Both Grand Union codes come first. |
-| Plus Mendip | 1 | The Register differs from both months, and the NHS counts changed too. Mendip sits with the first group. |
-| Probably timing | 9 | The Register matches November and differs from December. |
+| Check first | 22 | The Register differs from both NHS files. The NHS counts stayed the same for 21 networks and changed at Mendip. |
+| Likely timing | 9 | The Register matches November and differs from December. |
 
-The [download](records/suggested-updates.csv) has 31 distinct ODS codes. Its `section` column marks 22 rows as `worth checking` including Mendip, and 9 as `probably timing`. The first heading shows 21 and a separate **+ Mendip** link so the two cases are easy to distinguish.
+The [download](records/suggested-updates.csv) has 31 distinct ODS codes. Its `section` column marks 22 rows as `worth checking` including Mendip, and 9 as `probably timing`. The page shows just the systems with different December counts. Open any network to see its full totals, both months of NHS practice records and the source links.
 
 ## Two networks with the same name
 
@@ -21,9 +20,9 @@ The Register lists two EMIS and five TPP implementations for [Grand Union U41025
 - 6,066 practices entered the comparison. The 31 PCNs with differences contain 158 NHS practices across 19 ICBs.
 - Coast and Country PCN (U41591) spans two boards. I grouped all its practices by PCN code once. The Register name was never a join key.
 
-## Practices with a different system
+## What the 26 extra entries mean
 
-The card shows **26**. For each PCN and supplier, I subtracted the Register count from the December NHS count. I added only the positive differences. Across 18 PCNs, the increases were 16 for TPP and 10 for Medicus. In Grand Union, the five extra TPP entries under U09187 count once. The decrease under U41025 adds zero.
+For each PCN and supplier, I subtracted the Register count from the December NHS count. Adding only the increases gave **26**. Across 18 PCNs, the increases were 16 for TPP and 10 for Medicus. In Grand Union, the five extra TPP entries under U09187 count once. The decrease under U41025 adds zero.
 
 This estimates the size of the difference. A practice can move between PCN codes without changing its system. Register totals alone cannot identify individual switches.
 
@@ -95,7 +94,7 @@ I kept 14 records across 11 ICBs. Six cover SMS transport. Eight cover patient t
 I joined the [April 2026 ONS boundaries](https://www.data.gov.uk/dataset/93789291-7f03-4849-8fb6-97e0b22f3e87/integrated-care-boards-april-2026-boundaries-en-bgc) to all 36 ICBs by code. All 36 marker positions fell inside their own boundaries. The map shows 19 dots, one per ICB with a difference. Size counts both sections. The two brighter rings mark the boards containing the Grand Union PCNs. The lines just connect nearby dots.
 
 - Chromium passed at 320, 390, 720, 768, 1,024 and 1,440 pixels. I tested every dot at 320, 390 and 1,440 pixels, including touch input on the two phone widths. All 36 ICB filter choices returned the expected PCNs and contract counts at 390 and 1,440 pixels.
-- I checked zoom, keyboard selection, both Grand Union labels, the Mendip link, search, copied notes, direct links, both lists, the closed contracts section and all 14 notices. All three downloaded CSVs matched the saved files byte for byte.
-- At 390 and 1,440 pixels I ran axe-core 4.14.1 and checked rendered text colours against their backgrounds. The lowest tested text contrast was **6.99 to 1** across the initial, selected and expanded views. It passed the [WCAG AA text contrast check](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). These automated checks cover part of WCAG.
+- I checked the displayed software names and counts for every row against the CSV in all three views. I also tested zoom, keyboard selection, both Grand Union labels, the Mendip details, search, copied notes, direct links, the closed sections and all 14 notices. All three downloaded CSVs matched the saved files byte for byte.
+- At 390 and 1,440 pixels I ran axe-core 4.14.1 and checked rendered text colours against their backgrounds. The lowest tested text contrast was **5.49 to 1** across the initial, selected and expanded views. It passed the [WCAG AA text contrast check](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). These automated checks cover part of WCAG.
 
 [See all published notices and dates](records/contracts.csv) · [Reproduce the check](checks/reproduce.md)

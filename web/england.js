@@ -159,7 +159,7 @@ window.drawEngland = function (data, counts, filter, jump) {
     if (active) {
       const go = document.createElement("button");
       go.type = "button";
-      go.textContent = `View ${n.label} ↓`;
+      go.textContent = `View ${n.label} ↑`;
       go.onclick = jump;
       const clear = document.createElement("button");
       clear.type = "button";
